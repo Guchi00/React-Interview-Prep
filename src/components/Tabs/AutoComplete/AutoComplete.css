@@ -28,6 +28,10 @@
   cursor: pointer;
 }
 
+.country.active {
+  background-color: grey;
+}
+
 .no_result {
   color: red;
   padding: 10px;

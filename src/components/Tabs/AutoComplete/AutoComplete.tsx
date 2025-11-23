@@ -9,6 +9,7 @@ export const AutoComplete = () => {
   const [countries, setCountries] = useState<Country[]>([]);
   const [filteredData, setFilteredData] = useState<Country[]>([]);
   const [open, setOpen] = useState(false);
+  const [highligthedIndex, setHighlightedIndex] = useState<number>(-1);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const handleFilterChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -64,12 +65,44 @@ export const AutoComplete = () => {
     };
   }, [open]);
 
+  const handleKeydown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (userInput.length === 0 || filteredData.length < 0) return;
+
+    switch (event.key) {
+      case "ArrowDown":
+        setHighlightedIndex((prev) =>
+          prev < filteredData.length - 1 ? prev + 1 : 0
+        );
+        break;
+
+      case "ArrowUp":
+        setHighlightedIndex((prev) =>
+          prev > 0 ? prev - 1 : filteredData.length - 1
+        );
+        break;
+
+      case "Enter":
+        if (highligthedIndex >= 0) {
+          setUserInput(filteredData[highligthedIndex].name.common);
+          setOpen(false);
+        }
+        break;
+
+      case "Escape":
+        setOpen(false);
+        break;
+
+      default:
+        break;
+    }
+  };
   return (
     <div className="dropdown_wrapper" ref={dropdownRef}>
       <div className="user_action_container">
         <input
           value={userInput}
           onChange={handleFilterChange}
+          onKeyDown={handleKeydown}
           className="input"
         />
       </div>
@@ -78,8 +111,13 @@ export const AutoComplete = () => {
         <>
           {userInput.length === 0 ? null : filteredData.length > 0 ? (
             <div className="data_item">
-              {filteredData.map((country) => (
-                <div key={country.name.common} className="country">
+              {filteredData.map((country, index) => (
+                <div
+                  key={country.name.common}
+                  className={`country ${
+                    index === highligthedIndex ? "active" : ""
+                  }`}
+                >
                   <a>{country.name.common}</a>
                 </div>
               ))}

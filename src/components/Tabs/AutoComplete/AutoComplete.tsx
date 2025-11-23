@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type ChangeEvent } from "react";
+import React, { useEffect, useState, useRef, type ChangeEvent } from "react";
 import "./AutoComplete.css";
 
 interface Country {
@@ -8,12 +8,16 @@ export const AutoComplete = () => {
   const [userInput, setUserInput] = useState("");
   const [countries, setCountries] = useState<Country[]>([]);
   const [filteredData, setFilteredData] = useState<Country[]>([]);
+  const [open, setOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const handleFilterChange = (event: ChangeEvent<HTMLInputElement>) => {
     const userInput = event.target.value;
     setUserInput(userInput);
-    if (userInput === "") return;
-    setFilteredData([]);
+    setOpen(true);
+    if (userInput === "") {
+      setFilteredData([]);
+    }
     const newData = countries.filter((country) =>
       country.name.common
         .toLocaleLowerCase()
@@ -43,8 +47,25 @@ export const AutoComplete = () => {
     handleGetCountries();
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      setUserInput("");
+    };
+  }, [open]);
+
   return (
-    <div>
+    <div className="dropdown_wrapper" ref={dropdownRef}>
       <div className="user_action_container">
         <input
           value={userInput}
@@ -52,14 +73,21 @@ export const AutoComplete = () => {
           className="input"
         />
       </div>
-      {filteredData && (
-        <div className="data_item">
-          {filteredData.map((country) => (
-            <div key={country.name.common} className="country">
-              <a>{country.name.common}</a>
+
+      {open && (
+        <>
+          {userInput.length === 0 ? null : filteredData.length > 0 ? (
+            <div className="data_item">
+              {filteredData.map((country) => (
+                <div key={country.name.common} className="country">
+                  <a>{country.name.common}</a>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          ) : (
+            <p className="no_result">No Result</p>
+          )}
+        </>
       )}
     </div>
   );

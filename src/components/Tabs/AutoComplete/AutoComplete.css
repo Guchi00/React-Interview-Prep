@@ -1,5 +1,10 @@
 .user_action_container {
   width: 100%;
+  display: flex;
+}
+
+.dropdown_wrapper {
+  width: 500px;
 }
 
 .data_item {
@@ -15,9 +20,15 @@
   width: 100%;
   outline: none;
   padding: 10px;
+  border: solid 1px #d1d2d6;
 }
 
 .country {
   margin: 10px;
   cursor: pointer;
+}
+
+.no_result {
+  color: red;
+  padding: 10px;
 }

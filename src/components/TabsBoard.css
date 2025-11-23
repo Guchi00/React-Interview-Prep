@@ -37,6 +37,7 @@
 .tabs_content_container {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-top: 30px;
+  /* width: 100%; */
   /* padding: 20px; */
   display: flex;
   align-items: center;

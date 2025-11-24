@@ -1,0 +1,21 @@
+.infinitescroll_container {
+  width: 100%;
+  height: max-content;
+  /* padding: 20px; */
+  /* border: solid 1px; */
+}
+
+.countries_container {
+  max-height: 500px;
+  overflow-y: auto;
+  width: 500px;
+  margin-top: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  /* padding: 20px; */
+}
+
+.country {
+  height: 50px;
+  border: solid 1px grey;
+  display: flex;
+}

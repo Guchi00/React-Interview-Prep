@@ -1,12 +1,13 @@
 import React, { useEffect, useState, useRef, type ChangeEvent } from "react";
+import { type Country } from "../../TabsBoard";
 import "./AutoComplete.css";
-
-interface Country {
-  name: { common: string };
+interface AutocompleteProps {
+  countries: Country[];
 }
-export const AutoComplete = () => {
-  const [userInput, setUserInput] = useState("");
-  const [countries, setCountries] = useState<Country[]>([]);
+
+export const AutoComplete = ({ countries }: AutocompleteProps) => {
+  const [userInput, setUserInput] = useState<string>("");
+  const [debounceInputValue, setDebounceInputValue] = useState<string>("");
   const [filteredData, setFilteredData] = useState<Country[]>([]);
   const [open, setOpen] = useState(false);
   const [highligthedIndex, setHighlightedIndex] = useState<number>(-1);
@@ -22,31 +23,10 @@ export const AutoComplete = () => {
     const newData = countries.filter((country) =>
       country.name.common
         .toLocaleLowerCase()
-        .includes(userInput.toLocaleLowerCase())
+        .includes(debounceInputValue.toLocaleLowerCase())
     );
     setFilteredData(newData);
   };
-
-  useEffect(() => {
-    const handleGetCountries = async () => {
-      try {
-        const response = await fetch(
-          `https://restcountries.com/v3.1/all?fields=name`
-        );
-        if (!response.ok) {
-          console.log("an error occured while fetching data");
-        }
-        const data = await response.json();
-        const sortedData = data.sort((a: Country, b: Country) =>
-          a.name.common.localeCompare(b.name.common)
-        );
-        setCountries(sortedData);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    handleGetCountries();
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -96,6 +76,14 @@ export const AutoComplete = () => {
         break;
     }
   };
+
+  useEffect(() => {
+    const timeOutId = setTimeout(() => {
+      setDebounceInputValue(userInput);
+    }, 300);
+    return () => clearTimeout(timeOutId);
+  }, [userInput]);
+
   return (
     <div className="dropdown_wrapper" ref={dropdownRef}>
       <div className="user_action_container">
@@ -106,6 +94,8 @@ export const AutoComplete = () => {
           className="input"
         />
       </div>
+      {/* 
+      <p>Debounced Value: {debounceInputValue}</p> */}
 
       {open && (
         <>
